@@ -9,6 +9,7 @@ import {
   getDetailReport,
 } from "../lib/fortune";
 import { DETAIL_PRICE_LABEL, hasPurchasedToday, purchaseDetailReport } from "../lib/iap";
+import BannerAdSlot from "../components/BannerAdSlot";
 import "../styles.css";
 
 type Step = "input" | "result";
@@ -286,6 +287,8 @@ export default function TodayFortunePage() {
               </div>
             </div>
           )}
+
+          {!unlocked && <BannerAdSlot />}
 
           <button className="ghost-btn" onClick={handleReset}>
             다른 생년월일로 다시 보기

@@ -469,3 +469,29 @@ h1 {
   font-size: 16px;
   color: var(--toss-blue-dark);
 }
+
+/* banner ad placeholder */
+
+.banner-ad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 60px;
+  margin-top: 20px;
+  border-radius: 12px;
+  border: 1px dashed #d1d6db;
+  background: #f8f9fb;
+  color: var(--sub-ink);
+  font-size: 12px;
+}
+
+.banner-ad-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  background: #9aa4b2;
+  border-radius: 4px;
+  padding: 2px 5px;
+  letter-spacing: 0.02em;
+}

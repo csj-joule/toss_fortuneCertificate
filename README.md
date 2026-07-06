@@ -37,6 +37,8 @@ npx create-ait-app today-fortune-cert
 | `granite.config.ts` | 프로젝트 루트 | `appName` 등 CLI가 생성한 값과 비교 후 병합 |
 | `src/lib/fortune.ts` | `src/lib/fortune.ts` | 운세 로직 (순수 함수, 프레임워크 의존성 없음) |
 | `src/lib/iap.ts` | `src/lib/iap.ts` | 결제 어댑터 — 실제 IAP SDK 연동 지점 |
+| `src/lib/ads.ts` | `src/lib/ads.ts` | 광고 유닛 ID 상수 |
+| `src/components/BannerAdSlot.tsx` | `src/components/BannerAdSlot.tsx` | 배너 광고 자리 — 실제 `BannerAd` 컴포넌트 연동 지점 |
 | `src/pages/index.tsx` | `src/pages/index.tsx` | 화면 전체 |
 | `src/styles.css` | `src/styles.css` | 실제 TDS 컴포넌트로 바꾼다면 대부분 대체됨 |
 
@@ -53,12 +55,30 @@ npx create-ait-app today-fortune-cert
 2. 결제 성공 콜백에서 지급 완료 처리 (`completeProductGrant`)
 3. 앱 재실행 시 미지급 건 복원 (`getPendingOrders`, SDK 1.2.2+)
 
+### `src/components/BannerAdSlot.tsx` 를 실제 배너 광고로 교체하기
+
+상세 풀이를 아직 구매하지 않은 사용자에게만 결과 화면 하단에 배너 광고 자리가 보여요
+(구매하면 광고 없이 깔끔한 화면을 보여주는 구조라 구매 유인도 겸해요). 지금은
+자리만 차지하는 플레이스홀더이고, 실제 연동 시 아래처럼 교체하면 됩니다.
+
+```tsx
+import { BannerAd } from "@apps-in-toss/web-framework";
+import { AD_UNIT_ID } from "../lib/ads";
+
+export default function BannerAdSlot() {
+  return <BannerAd adUnitId={AD_UNIT_ID} />;
+}
+```
+
+`AD_UNIT_ID`는 앱인토스 콘솔의 '광고 관리'에서 발급받은 값으로 `src/lib/ads.ts`에서 교체하세요.
+
 ## 3. 콘솔에서 해야 할 일
 
 1. **앱 등록**: 앱인토스 콘솔에서 `appName`을 `granite.config.ts`와 동일하게 등록
 2. **사업자 정보 등록**: 인앱 결제를 쓰려면 사업자 정보 + 정산 정보 등록이 먼저 필요해요 (검토 2~3영업일)
 3. **상품 등록**: '인앱 결제 > 상품 관리'에서 `fortune_detail_report` sku로 상품 등록 (판매가 1,000원)
    - 실제 등록한 sku가 다르다면 `src/lib/iap.ts`의 `DETAIL_SKU` 값을 맞춰주세요.
+4. **광고 유닛 등록**: '광고 관리'에서 배너 광고 유닛을 발급받아 `src/lib/ads.ts`의 `AD_UNIT_ID` 값을 맞춰주세요.
 
 ## 4. 정식 프로젝트에서 빌드 및 테스트
 
@@ -73,7 +93,6 @@ npm run build     # .ait 파일 생성 → 콘솔에 업로드해서 테스트
 
 ## 5. 다음 단계로 추가하면 좋은 것
 
-- **배너 광고**: 무료 사용자 화면 하단에 `BannerAd` 추가 (`@apps-in-toss/web-framework`)
 - **공유 리워드**: 결과 화면에 "친구에게 공유하고 보상받기" 버튼 → `contactsViral` 연동
 - **구독 상품**: 매일 아침 푸시로 운세를 보내주는 프리미엄 구독 (`IAP` 구독 API)
 - **구매 복원**: 기기를 바꿔도 결제 내역이 유지되도록 `getPendingOrders` / `completeProductGrant` 연동 (SDK 1.2.2+)
